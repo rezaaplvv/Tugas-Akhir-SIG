@@ -1,0 +1,14 @@
+# Abaikan arsip ZIP besar & data mentah
+*.zip
+01_Data_Mentah/
+
+# Abaikan skrip bantu & draf pembuatan laporan Word
+generate_laporan.py
+DRAFT_LAPORAN.md
+Aset/
+Laporan_Projek_SIG_Karhutla_Sumut_2026.docx
+
+# Abaikan file sementara QGIS & OS
+*.qgz~
+.DS_Store
+Thumbs.db

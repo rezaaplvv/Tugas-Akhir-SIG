@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="id">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="css/leaflet.css">
+        <link rel="stylesheet" href="css/L.Control.Layers.Tree.css">
+        <link rel="stylesheet" href="css/qgis2web.css">
+        <link rel="stylesheet" href="css/fontawesome-all.min.css">
+        <link rel="stylesheet" href="css/leaflet.photon.css">
+        <link rel="stylesheet" href="css/custom.css">
+        <style>
+        html, body, #map {
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            margin: 0;
+        }
+        </style>
+        <title>WebGIS Karhutla Provinsi Sumatera Utara 2026</title>
+    </head>
+    <body>
+        <aside id="app-dock" class="app-dock" aria-label="Panel Navigasi, Layer, dan Informasi WebGIS">
+            <header class="dock-header">
+                <div class="brand-bar">
+                    <div class="brand-identity">
+                        <span class="brand-avatar" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
+                            </svg>
+                        </span>
+                        <div class="brand-name-wrap">
+                            <span class="brand-name">Karhutla Sumut 2026</span>
+                            <span class="brand-sub">SIG MITIGASI &amp; HOTSPOT</span>
+                        </div>
+                    </div>
+                    <button type="button" id="btn-toggle-dock" class="dock-toggle-btn" aria-expanded="true" aria-label="Lipat atau buka panel">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m15 18-6-6 6-6"></path>
+                        </svg>
+                        <span id="btn-toggle-dock-text">Tutup</span>
+                    </button>
+                </div>
+
+                <div class="dock-collapsed-summary">
+                    <span class="collapsed-dot" aria-hidden="true"></span>
+                    <span>1.629 Hotspot &middot; 6 Posko &middot; Zona 3 km</span>
+                </div>
+
+                <div class="dock-full-meta">
+                    <h1 class="map-official-title">Peta Sebaran Titik Panas (Hotspot), Tingkat Kerawanan Karhutla, dan Strategi Mitigasi Provinsi Sumatera Utara Tahun 2026</h1>
+                    <p class="map-official-source">Sumber: NASA FIRMS VIIRS NOAA-20 2026 &amp; GADM v4.1</p>
+
+                    <div class="sidebar-metrics">
+                        <div class="mini-metric">
+                            <span id="stat-hotspot-count" class="mini-metric-val mini-metric-val--mint">1.629</span>
+                            <span class="mini-metric-lbl">Titik Panas</span>
+                        </div>
+                        <div class="mini-metric">
+                            <span id="stat-posko-count" class="mini-metric-val">6</span>
+                            <span class="mini-metric-lbl">Posko Siaga</span>
+                        </div>
+                        <div class="mini-metric">
+                            <span class="mini-metric-val">3 km</span>
+                            <span class="mini-metric-lbl">Zona Bahaya</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <nav class="dock-tabs" role="tablist" aria-label="Tab Panel WebGIS">
+                <button type="button" class="dock-tab is-active" role="tab" aria-selected="true" data-tab-target="posko">
+                    <span>Posko</span>
+                    <span id="tab-count-posko" class="dock-tab-count">6</span>
+                </button>
+                <button type="button" class="dock-tab" role="tab" aria-selected="false" data-tab-target="wilayah">
+                    <span>Wilayah</span>
+                    <span id="tab-count-wilayah" class="dock-tab-count">34</span>
+                </button>
+                <button type="button" class="dock-tab" role="tab" aria-selected="false" data-tab-target="layer">
+                    <span>Layer</span>
+                </button>
+            </nav>
+
+            <div class="dock-body">
+                <section id="pane-posko" class="tab-pane is-active" role="tabpanel">
+                    <div class="dock-controls">
+                        <div class="search-field">
+                            <svg class="search-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path d="m21 21-4.3-4.3"></path>
+                            </svg>
+                            <input type="text" id="search-posko" class="search-field-input" placeholder="Cari posko mitigasi..." aria-label="Cari posko mitigasi">
+                            <button type="button" id="clear-posko" class="search-clear-btn" aria-label="Hapus pencarian posko">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="posko-list" class="dock-list dock-scroll" role="list"></div>
+                </section>
+
+                <section id="pane-wilayah" class="tab-pane" role="tabpanel">
+                    <div class="dock-controls">
+                        <div class="search-field">
+                            <svg class="search-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path d="m21 21-4.3-4.3"></path>
+                            </svg>
+                            <input type="text" id="search-wilayah" class="search-field-input" placeholder="Cari kabupaten/kota..." aria-label="Cari kabupaten atau kota">
+                            <button type="button" id="clear-wilayah" class="search-clear-btn" aria-label="Hapus pencarian wilayah">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        <select id="sort-wilayah" class="sort-select" aria-label="Urutkan wilayah">
+                            <option value="default" selected>Terrawan</option>
+                            <option value="name">Nama A-Z</option>
+                        </select>
+                    </div>
+                    <div id="wilayah-list" class="dock-list dock-scroll" role="list"></div>
+                </section>
+
+                <section id="pane-layer" class="tab-pane" role="tabpanel">
+                    <div class="layers-pane-scroll dock-scroll">
+                        <div>
+                            <span class="layer-section-label">Layer Tematik Peta</span>
+                            <div class="custom-layer-list">
+                                <label class="custom-layer-row">
+                                    <span class="custom-layer-info">
+                                        <span class="layer-swatch layer-swatch--posko"></span>
+                                        <span class="custom-layer-name">Posko Siaga &amp; Mitigasi</span>
+                                    </span>
+                                    <span class="toggle-switch">
+                                        <input type="checkbox" id="chk-layer-posko" checked>
+                                        <span class="toggle-track"></span>
+                                    </span>
+                                </label>
+                                <label class="custom-layer-row">
+                                    <span class="custom-layer-info">
+                                        <span class="layer-swatch layer-swatch--hotspot"></span>
+                                        <span class="custom-layer-name">Titik Panas / Hotspot (1.629)</span>
+                                    </span>
+                                    <span class="toggle-switch">
+                                        <input type="checkbox" id="chk-layer-hotspot" checked>
+                                        <span class="toggle-track"></span>
+                                    </span>
+                                </label>
+                                <label class="custom-layer-row">
+                                    <span class="custom-layer-info">
+                                        <span class="layer-swatch layer-swatch--zona"></span>
+                                        <span class="custom-layer-name">Zona Bahaya Radius 3 km</span>
+                                    </span>
+                                    <span class="toggle-switch">
+                                        <input type="checkbox" id="chk-layer-zona" checked>
+                                        <span class="toggle-track"></span>
+                                    </span>
+                                </label>
+                                <label class="custom-layer-row">
+                                    <span class="custom-layer-info">
+                                        <span class="layer-swatch layer-swatch--kerawanan"></span>
+                                        <span class="custom-layer-name">Tingkat Kerawanan Wilayah</span>
+                                    </span>
+                                    <span class="toggle-switch">
+                                        <input type="checkbox" id="chk-layer-kerawanan" checked>
+                                        <span class="toggle-track"></span>
+                                    </span>
+                                </label>
+                                <label class="custom-layer-row">
+                                    <span class="custom-layer-info">
+                                        <span class="layer-swatch layer-swatch--spider"></span>
+                                        <span class="custom-layer-name">Jaring Klaster Posko</span>
+                                    </span>
+                                    <span class="toggle-switch">
+                                        <input type="checkbox" id="chk-layer-spider">
+                                        <span class="toggle-track"></span>
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <span class="layer-section-label">Mode Tampilan Hotspot</span>
+                            <div class="mode-segmented-3" role="group" aria-label="Pilih mode visualisasi hotspot">
+                                <button type="button" class="mode-seg-btn is-active" data-hotspot-mode="points">Titik</button>
+                                <button type="button" class="mode-seg-btn" data-hotspot-mode="heatmap">Heatmap</button>
+                                <button type="button" class="mode-seg-btn" data-hotspot-mode="both">Gabungan</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <span class="layer-section-label">Klasifikasi Kerawanan</span>
+                            <div class="legend-classes">
+                                <div class="legend-class-item"><span class="legend-color-box" style="background:#e34a33;"></span><span>Sangat Tinggi</span></div>
+                                <div class="legend-class-item"><span class="legend-color-box" style="background:#fdbb84;"></span><span>Tinggi</span></div>
+                                <div class="legend-class-item"><span class="legend-color-box" style="background:#fee8c8;"></span><span>Sedang</span></div>
+                                <div class="legend-class-item"><span class="legend-color-box" style="background:#edf8e9;"></span><span>Rendah</span></div>
+                                <div class="legend-class-item legend-class-item--full"><span class="legend-color-box" style="background:#9ecae1;"></span><span>Perairan (Danau Toba)</span></div>
+                            </div>
+                        </div>
+
+                        <div class="opacity-box">
+                            <div class="opacity-control-header">
+                                <span>Opasitas Kerawanan</span>
+                                <span id="opacity-readout" class="opacity-value">42%</span>
+                            </div>
+                            <input id="kerawanan-opacity-slider" class="opacity-slider" type="range" min="20" max="100" step="2" value="42" aria-label="Atur opasitas layer kerawanan wilayah">
+                        </div>
+
+                        <div>
+                            <span class="layer-section-label">Peta Dasar (Basemap)</span>
+                            <div class="basemap-grid" role="group" aria-label="Pilih peta dasar">
+                                <button type="button" class="basemap-option is-active" data-basemap="satellite"><span class="basemap-swatch basemap-swatch--satellite"></span><span>Satelit</span></button>
+                                <button type="button" class="basemap-option" data-basemap="terrain"><span class="basemap-swatch basemap-swatch--terrain"></span><span>Terrain</span></button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <footer class="dock-footer">
+                <button type="button" id="btn-reset-map" class="btn-reset-map">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                        <path d="M3 3v5h5"></path>
+                    </svg>
+                    <span>Reset Peta</span>
+                </button>
+                <span id="coord-readout" class="coord-readout" title="Koordinat kursor peta">2.1500, 99.1500</span>
+            </footer>
+        </aside>
+
+        <div class="map-top-right" aria-label="Kontrol Peta Cepat">
+            <div class="top-pill-row">
+                <div class="basemap-segmented" role="group" aria-label="Ganti peta dasar">
+                    <button type="button" class="segmented-btn is-active" data-basemap="satellite">Satelit</button>
+                    <button type="button" class="segmented-btn" data-basemap="terrain">Terrain</button>
+                </div>
+                <button type="button" id="btn-legend-popover" class="legend-popover-btn" aria-label="Buka legenda ringkas">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                        <polyline points="2 17 12 22 22 17"></polyline>
+                        <polyline points="2 12 12 17 22 12"></polyline>
+                    </svg>
+                    <span>Legenda</span>
+                </button>
+            </div>
+            <div id="legend-popover-card" class="legend-popover-card" aria-label="Legenda Peta">
+                <span class="legend-popover-title">Legenda Peta Karhutla</span>
+                <div class="legend-popover-list">
+                    <div class="legend-popover-row"><span class="layer-swatch layer-swatch--posko"></span><span>Posko Siaga &amp; Mitigasi (6)</span></div>
+                    <div class="legend-popover-row"><span class="layer-swatch layer-swatch--hotspot"></span><span>Titik Panas / Hotspot (1.629)</span></div>
+                    <div class="legend-popover-row"><span class="layer-swatch layer-swatch--zona"></span><span>Zona Bahaya Radius 3 km</span></div>
+                </div>
+                <div class="legend-classes">
+                    <div class="legend-class-item"><span class="legend-color-box" style="background:#e34a33;"></span><span>Sangat Tinggi</span></div>
+                    <div class="legend-class-item"><span class="legend-color-box" style="background:#fdbb84;"></span><span>Tinggi</span></div>
+                    <div class="legend-class-item"><span class="legend-color-box" style="background:#fee8c8;"></span><span>Sedang</span></div>
+                    <div class="legend-class-item"><span class="legend-color-box" style="background:#edf8e9;"></span><span>Rendah</span></div>
+                    <div class="legend-class-item legend-class-item--full"><span class="legend-color-box" style="background:#9ecae1;"></span><span>Perairan (Danau Toba)</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="map"></div>
+        <aside id="map-detail-card" class="map-detail-card" aria-live="polite" aria-label="Detail lokasi terpilih"></aside>
+
+        <section id="timeline-dock" class="timeline-dock" aria-label="Kronologi titik panas 2026">
+            <div class="timeline-top">
+                <div class="timeline-controls">
+                    <button type="button" id="timeline-play-btn" class="timeline-play-btn" aria-label="Putar kronologi titik panas" title="Putar atau jeda kronologi">
+                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                        </svg>
+                    </button>
+                    <div class="timeline-label-wrap">
+                        <span class="timeline-kicker">Kronologi Hotspot</span>
+                        <span id="timeline-date-readout" class="timeline-date-readout">Semua Periode 2026</span>
+                    </div>
+                </div>
+                <div class="timeline-right">
+                    <span id="timeline-count-badge" class="timeline-count-badge">1.629 titik</span>
+                    <button type="button" id="timeline-all-btn" class="timeline-all-btn is-active">Semua</button>
+                </div>
+            </div>
+            <div class="timeline-track-wrap">
+                <div id="timeline-sparkline" class="timeline-sparkline" aria-hidden="true"></div>
+                <input id="timeline-slider" class="timeline-slider" type="range" min="0" max="1" value="1" aria-label="Pilih tanggal kronologi titik panas">
+            </div>
+            <div class="daynight-bar" role="group" aria-label="Filter deteksi siang dan malam WIB">
+                <span class="daynight-label">Deteksi WIB</span>
+                <div class="daynight-pills">
+                    <button type="button" class="daynight-btn is-active" data-daynight="all">Semua</button>
+                    <button type="button" class="daynight-btn" data-daynight="day">Siang (06-18)</button>
+                    <button type="button" class="daynight-btn" data-daynight="night">Malam (18-06)</button>
+                </div>
+            </div>
+        </section>
+        <script src="js/qgis2web_expressions.js"></script>
+        <script src="js/leaflet.js"></script>
+        <script src="js/L.Control.Layers.Tree.min.js"></script>
+        <script src="js/leaflet-svg-shape-markers.min.js"></script>
+        <script src="js/leaflet.rotatedMarker.js"></script>
+        <script src="js/leaflet.pattern.js"></script>
+        <script src="js/leaflet-hash.js"></script>
+        <script src="js/Autolinker.min.js"></script>
+        <script src="js/rbush.min.js"></script>
+        <script src="js/labelgun.min.js"></script>
+        <script src="js/labels.js"></script>
+        <script src="js/leaflet.photon.js"></script>
+        <script src="data/kerawanan_kabkota_sumut_1.js"></script>
+        <script src="data/zona_bahaya_hotspot_2.js"></script>
+        <script src="data/hotspot_sumut_2026_3.js"></script>
+        <script src="data/posko_mitigasi_karhutla_4.js"></script>
+        <script>
+        var map = L.map('map', {
+            zoomControl:false, maxZoom:28, minZoom:1
+        }).fitBounds([[-0.7623005357851909,92.99536707146],[4.425404158944178,104.4849947902717]]);
+        var hash = new L.Hash(map);
+        map.attributionControl.setPrefix('<a href="https://github.com/qgis2web/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
+        var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
+        // remove popup's row if "visible-with-data"
+        function removeEmptyRowsFromPopupContent(content, feature) {
+         var tempDiv = document.createElement('div');
+         tempDiv.innerHTML = content;
+         var rows = tempDiv.querySelectorAll('tr');
+         for (var i = 0; i < rows.length; i++) {
+             var td = rows[i].querySelector('td.visible-with-data');
+             var key = td ? td.id : '';
+             if (td && td.classList.contains('visible-with-data') && feature.properties[key] == null) {
+                 rows[i].parentNode.removeChild(rows[i]);
+             }
+         }
+         return tempDiv.innerHTML;
+        }
+        // modify popup if contains media
+        function addClassToPopupIfMedia(content, popup) {
+            var tempDiv = document.createElement('div');
+            tempDiv.innerHTML = content;
+            var imgTd = tempDiv.querySelector('td img');
+            if (imgTd) {
+                var src = imgTd.getAttribute('src');
+                if (/\.(jpg|jpeg|png|gif|bmp|webp|avif)$/i.test(src)) {
+                    popup._contentNode.classList.add('media');
+                    var img = popup._contentNode.querySelector('td img');
+                    if (img) {
+                        // If already loaded (cache), update immediately
+                        if (img.complete && img.naturalHeight > 0) {
+                            popup.update();
+                        } else {
+                            img.addEventListener('load', function() {
+                                popup.update();
+                            });
+                            img.addEventListener('error', function() {
+                                popup.update();
+                            });
+                        }
+                    }
+                } else if (/\.(mp3|wav|ogg|aac)$/i.test(src)) {
+                    var audio = document.createElement('audio');
+                    audio.controls = true;
+                    audio.src = src;
+                    imgTd.parentNode.replaceChild(audio, imgTd);
+                    popup._contentNode.classList.add('media');
+                    setTimeout(function() {
+                        popup.setContent(tempDiv.innerHTML);
+                        popup.update();
+                    }, 10);
+                } else if (/\.(mp4|webm|ogg|mov)$/i.test(src)) {
+                    var video = document.createElement('video');
+                    video.controls = true;
+                    video.src = src;
+                    video.style.width = "400px";
+                    video.style.height = "300px";
+                    video.style.maxHeight = "60vh";
+                    video.style.maxWidth = "60vw";
+                    imgTd.parentNode.replaceChild(video, imgTd);
+                    popup._contentNode.classList.add('media');
+                    // Aggiorna il popup quando il video carica i metadati
+                    video.addEventListener('loadedmetadata', function() {
+                        popup.update();
+                    });
+                    setTimeout(function() {
+                        popup.setContent(tempDiv.innerHTML);
+                        popup.update();
+                    }, 10);
+                } else {
+                    popup._contentNode.classList.remove('media');
+                }
+            } else {
+                popup._contentNode.classList.remove('media');
+            }
+        }
+        var zoomControl = L.control.zoom({
+            position: 'bottomright'
+        }).addTo(map);
+        var bounds_group = new L.featureGroup([]);
+        function setBounds() {
+        }
+        function getStatusBadgeClass(status) {
+            var s = String(status || '').toLowerCase();
+            if (s.indexOf('sangat tinggi') !== -1) return 'badge--sangat-tinggi';
+            if (s === 'tinggi') return 'badge--tinggi';
+            if (s === 'sedang') return 'badge--sedang';
+            if (s === 'rendah') return 'badge--rendah';
+            if (s.indexOf('perairan') !== -1 || s.indexOf('danau') !== -1) return 'badge--perairan';
+            return 'badge--neutral';
+        }
+        function getConfidenceBadgeClass(conf) {
+            var c = String(conf || '').toLowerCase().trim();
+            if (c === 'h' || c === 'high' || Number(c) >= 80) return 'badge--sangat-tinggi';
+            if (c === 'n' || c === 'nominal' || (Number(c) >= 50 && Number(c) < 80)) return 'badge--tinggi';
+            if (c === 'l' || c === 'low' || (c !== '' && !Number.isNaN(Number(c)) && Number(c) < 50)) return 'badge--rendah';
+            return 'badge--neutral';
+        }
+        function formatAcqTime(rawTime) {
+            if (rawTime === null || rawTime === undefined || rawTime === '') return '';
+            var str = String(rawTime).trim();
+            if (/^\d{3,4}$/.test(str)) {
+                var padded = str.length === 3 ? '0' + str : str;
+                return padded.slice(0, 2) + ':' + padded.slice(2, 4) + ' UTC';
+            }
+            return str;
+        }
+        map.createPane('pane_EsriWorldTerrain_0');
+        map.getPane('pane_EsriWorldTerrain_0').style.zIndex = 400;
+        var layer_EsriSatellite_0 = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            pane: 'pane_EsriWorldTerrain_0',
+            opacity: 1.0,
+            attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics',
+            minZoom: 1,
+            maxZoom: 28,
+            maxNativeZoom: 19
+        });
+        var layer_EsriWorldTerrain_0 = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Terrain_Base/MapServer/tile/{z}/{y}/{x}', {
+            pane: 'pane_EsriWorldTerrain_0',
+            opacity: 1.0,
+            attribution: 'Tiles &copy; Esri &mdash; Source: USGS, Esri, TANA, DeLorme, and NPS',
+            minZoom: 1,
+            maxZoom: 28,
+            minNativeZoom: 0,
+            maxNativeZoom: 8
+        });
+        window.BASEMAPS = {
+            satellite: layer_EsriSatellite_0,
+            terrain: layer_EsriWorldTerrain_0
+        };
+        map.addLayer(layer_EsriSatellite_0);
+        function pop_kerawanan_kabkota_sumut_1(feature, layer) {
+            layer.bindPopup(function () {
+                var namaKab = feature.properties['NAME_2'] !== null ? autolinker.link(String(feature.properties['NAME_2']).replace(/'/g, '\'').toLocaleString()) : '-';
+                var jmlHotspot = feature.properties['JML_HOTSPO'] !== null ? autolinker.link(String(feature.properties['JML_HOTSPO']).replace(/'/g, '\'').toLocaleString()) : '-';
+                var statusRwn = feature.properties['STATUS_RWN'] !== null ? String(feature.properties['STATUS_RWN']).replace(/'/g, '\'') : '-';
+                var badgeClass = getStatusBadgeClass(statusRwn);
+                var spatialHtml = typeof window.getDistrictSpatialHtml === 'function' ? window.getDistrictSpatialHtml(feature) : '';
+                var popupContent = '<div class="popup-card">\
+                        <div class="popup-header">\
+                            <span class="popup-eyebrow">Tingkat Kerawanan Wilayah</span>\
+                            <h3 class="popup-title">' + namaKab + '</h3>\
+                        </div>\
+                        <div class="popup-body">\
+                            <table class="popup-table">\
+                                <tr>\
+                                    <th scope="row">Kabupaten/Kota</th>\
+                                    <td class="visible-with-data" id="NAME_2">' + namaKab + '</td>\
+                                </tr>\
+                                <tr>\
+                                    <th scope="row">Jumlah Hotspot</th>\
+                                    <td class="visible-with-data popup-mono" id="JML_HOTSPO">' + jmlHotspot + ' titik</td>\
+                                </tr>\
+                                <tr>\
+                                    <th scope="row">Tingkat Kerawanan</th>\
+                                    <td class="visible-with-data" id="STATUS_RWN"><span class="status-badge ' + badgeClass + '"><span class="status-badge-dot"></span>' + autolinker.link(statusRwn.toLocaleString()) + '</span></td>\
+                                </tr>\
+                            </table>\
+                            ' + spatialHtml + '\
+                        </div>\
+                    </div>';
+                return removeEmptyRowsFromPopupContent(popupContent, feature);
+            }, { maxHeight: 440 });
+        }
+
+        function style_kerawanan_kabkota_sumut_1_0(feature) {
+            switch(String(feature.properties['STATUS_RWN'])) {
+                case 'Sangat Tinggi':
+                    return {
+                pane: 'pane_kerawanan_kabkota_sumut_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,0.85)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.8,
+                fillColor: 'rgba(227,74,51,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Tinggi':
+                    return {
+                pane: 'pane_kerawanan_kabkota_sumut_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,0.85)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.8,
+                fillColor: 'rgba(253,187,132,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Sedang':
+                    return {
+                pane: 'pane_kerawanan_kabkota_sumut_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,0.85)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.8,
+                fillColor: 'rgba(254,232,200,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Rendah':
+                    return {
+                pane: 'pane_kerawanan_kabkota_sumut_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,0.85)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.8,
+                fillColor: 'rgba(237,248,233,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Perairan (Danau Toba)':
+                    return {
+                pane: 'pane_kerawanan_kabkota_sumut_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,0.85)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.8,
+                fillColor: 'rgba(158,202,225,1.0)',
+                interactive: true,
+            }
+                    break;
+            }
+        }
+        map.createPane('pane_kerawanan_kabkota_sumut_1');
+        map.getPane('pane_kerawanan_kabkota_sumut_1').style.zIndex = 401;
+        map.getPane('pane_kerawanan_kabkota_sumut_1').style['mix-blend-mode'] = 'normal';
+        var layer_kerawanan_kabkota_sumut_1 = new L.geoJson(json_kerawanan_kabkota_sumut_1, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_kerawanan_kabkota_sumut_1',
+            layerName: 'layer_kerawanan_kabkota_sumut_1',
+            pane: 'pane_kerawanan_kabkota_sumut_1',
+            onEachFeature: pop_kerawanan_kabkota_sumut_1,
+            style: style_kerawanan_kabkota_sumut_1_0,
+        });
+        bounds_group.addLayer(layer_kerawanan_kabkota_sumut_1);
+        map.addLayer(layer_kerawanan_kabkota_sumut_1);
+        var pattern_zona_bahaya_hotspot_2 = null;
+        if (typeof L.StripePattern === 'function') {
+            try {
+                pattern_zona_bahaya_hotspot_2 = new L.StripePattern({
+                    weight: 1.5,
+                    spaceWeight: 4.0,
+                    color: '#7a0177',
+                    opacity: 0.72,
+                    spaceOpacity: 0.08,
+                    angle: -45
+                });
+                pattern_zona_bahaya_hotspot_2.addTo(map);
+            } catch (err) {
+                pattern_zona_bahaya_hotspot_2 = null;
+            }
+        }
+
+        function style_zona_bahaya_hotspot_2_0() {
+            var baseStyle = {
+                pane: 'pane_zona_bahaya_hotspot_2',
+                opacity: 0.85,
+                color: 'rgba(122,1,119,0.85)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0,
+                fill: true,
+                fillOpacity: 0.25,
+                fillColor: 'rgba(122,1,119,0.25)',
+                interactive: false,
+            };
+            if (pattern_zona_bahaya_hotspot_2) {
+                baseStyle.fillPattern = pattern_zona_bahaya_hotspot_2;
+                baseStyle.fillOpacity = 1.0;
+            }
+            return baseStyle;
+        }
+        map.createPane('pane_zona_bahaya_hotspot_2');
+        map.getPane('pane_zona_bahaya_hotspot_2').style.zIndex = 402;
+        map.getPane('pane_zona_bahaya_hotspot_2').style['mix-blend-mode'] = 'normal';
+        map.getPane('pane_zona_bahaya_hotspot_2').style.pointerEvents = 'none';
+        var layer_zona_bahaya_hotspot_2 = new L.geoJson(json_zona_bahaya_hotspot_2, {
+            attribution: '',
+            interactive: false,
+            dataVar: 'json_zona_bahaya_hotspot_2',
+            layerName: 'layer_zona_bahaya_hotspot_2',
+            pane: 'pane_zona_bahaya_hotspot_2',
+            style: style_zona_bahaya_hotspot_2_0,
+        });
+        bounds_group.addLayer(layer_zona_bahaya_hotspot_2);
+        map.addLayer(layer_zona_bahaya_hotspot_2);
+        function pop_hotspot_sumut_2026_3(feature, layer) {
+            layer.bindPopup(function () {
+                var latVal = feature.properties['LATITUDE'] !== null ? autolinker.link(String(feature.properties['LATITUDE']).replace(/'/g, '\'').toLocaleString()) : '-';
+                var lngVal = feature.properties['LONGITUDE'] !== null ? autolinker.link(String(feature.properties['LONGITUDE']).replace(/'/g, '\'').toLocaleString()) : '-';
+                var brightVal = feature.properties['BRIGHTNESS'] !== null ? autolinker.link(String(feature.properties['BRIGHTNESS']).replace(/'/g, '\'').toLocaleString()) + ' K' : '-';
+                var dateVal = feature.properties['ACQ_DATE'] !== null ? autolinker.link(String(feature.properties['ACQ_DATE']).replace(/'/g, '\'').toLocaleString()) : '-';
+                var timeVal = feature.properties['ACQ_TIME'] !== null ? autolinker.link(formatAcqTime(feature.properties['ACQ_TIME'])) : '-';
+                var confRaw = feature.properties['CONFIDENCE'] !== null ? String(feature.properties['CONFIDENCE']).replace(/'/g, '\'') : '-';
+                var confBadgeClass = getConfidenceBadgeClass(confRaw);
+                var nearestHtml = typeof window.getHotspotNearestHtml === 'function' ? window.getHotspotNearestHtml(feature) : '';
+                var popupContent = '<div class="popup-card">\
+                        <div class="popup-header">\
+                            <span class="popup-eyebrow popup-eyebrow--hotspot">Titik Panas (Hotspot VIIRS)</span>\
+                            <h3 class="popup-title">Deteksi Satelit NOAA-20</h3>\
+                        </div>\
+                        <div class="popup-body">\
+                            <table class="popup-table">\
+                                <tr>\
+                                    <th scope="row">Latitude</th>\
+                                    <td class="visible-with-data popup-mono" id="LATITUDE">' + latVal + '</td>\
+                                </tr>\
+                                <tr>\
+                                    <th scope="row">Longitude</th>\
+                                    <td class="visible-with-data popup-mono" id="LONGITUDE">' + lngVal + '</td>\
+                                </tr>\
+                                <tr>\
+                                    <th scope="row">Brightness</th>\
+                                    <td class="visible-with-data popup-mono" id="BRIGHTNESS">' + brightVal + '</td>\
+                                </tr>\
+                                <tr>\
+                                    <th scope="row">Tanggal Akuisisi</th>\
+                                    <td class="visible-with-data popup-mono" id="ACQ_DATE">' + dateVal + '</td>\
+                                </tr>\
+                                <tr>\
+                                    <th scope="row">Waktu Akuisisi</th>\
+                                    <td class="visible-with-data popup-mono" id="ACQ_TIME">' + timeVal + '</td>\
+                                </tr>\
+                                <tr>\
+                                    <th scope="row">Confidence</th>\
+                                    <td class="visible-with-data" id="CONFIDENCE"><span class="status-badge ' + confBadgeClass + '"><span class="status-badge-dot"></span>' + autolinker.link(confRaw.toLocaleString()) + '</span></td>\
+                                </tr>\
+                            </table>\
+                            ' + nearestHtml + '\
+                        </div>\
+                    </div>';
+                return removeEmptyRowsFromPopupContent(popupContent, feature);
+            }, { maxHeight: 460 });
+        }
+
+        function style_hotspot_sumut_2026_3_0() {
+            return {
+                pane: 'pane_hotspot_sumut_2026_3',
+                radius: 3.0,
+                opacity: 1,
+                color: 'rgba(128,0,38,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(255,217,47,1.0)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane_hotspot_sumut_2026_3');
+        map.getPane('pane_hotspot_sumut_2026_3').style.zIndex = 403;
+        map.getPane('pane_hotspot_sumut_2026_3').style['mix-blend-mode'] = 'normal';
+        var layer_hotspot_sumut_2026_3 = new L.geoJson(json_hotspot_sumut_2026_3, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_hotspot_sumut_2026_3',
+            layerName: 'layer_hotspot_sumut_2026_3',
+            pane: 'pane_hotspot_sumut_2026_3',
+            onEachFeature: pop_hotspot_sumut_2026_3,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.circleMarker(latlng, style_hotspot_sumut_2026_3_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer_hotspot_sumut_2026_3);
+        map.addLayer(layer_hotspot_sumut_2026_3);
+        function pop_posko_mitigasi_karhutla_4(feature, layer) {
+            var namaPosko = feature.properties['NAMA_POSKO'] !== null ? autolinker.link(String(feature.properties['NAMA_POSKO']).replace(/'/g, '\'').toLocaleString()) : 'Posko Mitigasi';
+            var kabPosko = feature.properties['KABUPATEN'] !== null ? autolinker.link(String(feature.properties['KABUPATEN']).replace(/'/g, '\'').toLocaleString()) : '-';
+            var strategiPosko = feature.properties['STRATEGI'] !== null ? autolinker.link(String(feature.properties['STRATEGI']).replace(/'/g, '\'').toLocaleString()) : '-';
+            var popupContent = '<div class="popup-card">\
+                    <div class="popup-header">\
+                        <span class="popup-eyebrow popup-eyebrow--posko">Posko Siaga &amp; Mitigasi</span>\
+                        <h3 class="popup-title">' + namaPosko + '</h3>\
+                    </div>\
+                    <div class="popup-body">\
+                        <table class="popup-table">\
+                            <tr>\
+                                <th scope="row">Kabupaten/Kota</th>\
+                                <td class="visible-with-data" id="KABUPATEN">' + kabPosko + '</td>\
+                            </tr>\
+                        </table>\
+                        <div class="popup-strategy">\
+                            <span class="popup-strategy-label">Strategi Mitigasi</span>\
+                            <p class="popup-strategy-text">' + strategiPosko + '</p>\
+                        </div>\
+                    </div>\
+                </div>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function createPoskoPinIcon() {
+            return L.divIcon({
+                className: '',
+                html: '<div class="posko-pin-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg></div>',
+                iconSize: [34, 34],
+                iconAnchor: [17, 17]
+            });
+        }
+        map.createPane('pane_posko_mitigasi_karhutla_4');
+        map.getPane('pane_posko_mitigasi_karhutla_4').style.zIndex = 404;
+        map.getPane('pane_posko_mitigasi_karhutla_4').style['mix-blend-mode'] = 'normal';
+        var layer_posko_mitigasi_karhutla_4 = new L.geoJson(json_posko_mitigasi_karhutla_4, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_posko_mitigasi_karhutla_4',
+            layerName: 'layer_posko_mitigasi_karhutla_4',
+            pane: 'pane_posko_mitigasi_karhutla_4',
+            onEachFeature: pop_posko_mitigasi_karhutla_4,
+            pointToLayer: function (feature, latlng) {
+                return L.marker(latlng, {
+                    pane: 'pane_posko_mitigasi_karhutla_4',
+                    icon: createPoskoPinIcon()
+                });
+            },
+        });
+        bounds_group.addLayer(layer_posko_mitigasi_karhutla_4);
+        map.addLayer(layer_posko_mitigasi_karhutla_4);
+        setBounds();
+        var i = 0;
+        layer_kerawanan_kabkota_sumut_1.eachLayer(function(layer) {
+            var context = {
+                feature: layer.feature,
+                variables: {}
+            };
+            layer.bindTooltip((layer.feature.properties['NAME_2'] !== null?String('<div style="color: #1e293b; font-size: 9pt; font-family: \'Plus Jakarta Sans\', \'Inter\', sans-serif;">' + layer.feature.properties['NAME_2']).replace(/\\n/g, '<br>') + '</div>':''), {permanent: true, offset: [-0, -16], className: 'css_kerawanan_kabkota_sumut_1'});
+            labels.push(layer);
+            totalMarkers += 1;
+              layer.added = true;
+              addLabel(layer, i);
+              i++;
+        });
+        resetLabels([layer_kerawanan_kabkota_sumut_1]);
+        map.on("zoomend", function(){
+            resetLabels([layer_kerawanan_kabkota_sumut_1]);
+        });
+        map.on("layeradd", function(){
+            resetLabels([layer_kerawanan_kabkota_sumut_1]);
+        });
+        map.on("layerremove", function(){
+            resetLabels([layer_kerawanan_kabkota_sumut_1]);
+        });
+        </script>
+        <script src="js/custom.js"></script>
+    </body>
+</html>
